@@ -436,6 +436,19 @@ OPENBBC_LLM_REQUEST_EXTRAS='[{"match":"*/glm-*","headers":{"x-bf-passthrough-ext
 Invalid values fail boot. Longer timeouts let a slow gateway finish; they do not make it
 faster.
 
+### 7.4. Gateway on a private network (`open-bbcd`)
+
+On `bifrost`, the embedded SDK refuses to connect when `<PROVIDER>_BASE_URL` resolves to
+an RFC 1918 address (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`), for example a
+gateway reached over a private link or pinned with a Kubernetes `hostAliases` entry.
+Nothing is sent: every LLM call fails at once with `failed to execute HTTP request to
+provider API (status 502)`. Loopback is always allowed; link-local (`169.254.0.0/16`) is
+always refused.
+
+- `OPENBBC_LLM_ALLOW_PRIVATE_NETWORK` — `true` or `false` (default `false`), `bifrost`
+  only: allow the provider endpoint to resolve to an RFC 1918 address. Any other value
+  fails boot. Non-secret, so on Helm it can go in `openbbcd.extraEnv`.
+
 Set the keys in each service's environment. The compose file wires the aikdm profile
 with `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` from the shell environment
 (all optional, default empty). The Helm chart takes them as Secret values on

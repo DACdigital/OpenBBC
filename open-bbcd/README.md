@@ -187,6 +187,7 @@ Config is env-driven (`internal/config/config.go`, `caarlos0/env` + `joho/godote
 | `OPENBBC_LLM_REQUEST_EXTRAS` | — | No | JSON array of `{match, headers?, body?}` rules adding extra headers / top-level body fields to LLM requests for models matching the glob (first match wins; shared with aikdm). See [`docs/PRODUCTION.md` §7.2](../docs/PRODUCTION.md). Invalid → boot fails. Header values may be secret. |
 | `OPENBBC_LLM_REQUEST_TIMEOUT_SECONDS` | bifrost: `300`; anthropic: none | No | Positive integer. On `anthropic` applied only when set, bounding a whole streaming turn. Invalid → boot fails. |
 | `OPENBBC_LLM_STREAM_IDLE_TIMEOUT_SECONDS` | `120` | No | `bifrost` only, 1–3600: longest gap between stream chunks. Invalid → boot fails. |
+| `OPENBBC_LLM_ALLOW_PRIVATE_NETWORK` | `false` | No | `bifrost` only, `true`/`false`: allow the provider endpoint to resolve to an RFC 1918 address (otherwise every call fails with status 502). See [`docs/PRODUCTION.md` §7.4](../docs/PRODUCTION.md). Invalid → boot fails. |
 | `OPENBBC_CHAT_TRANSPORT` | `agui` | No | Chat transport selector. |
 | `OPENBBC_MAX_TOOL_ROUNDS` | `10` | No | Per-turn tool-call loop bound. |
 | `AGENT_TOOL_MAX_DEPTH` | `3` | No | Max sub-agent nesting depth (root = 0); integer >= 1. |
