@@ -33,6 +33,7 @@ func New(ctx context.Context, cfg config.LLMConfig, logger *slog.Logger) (*LLM, 
 		Account: &account{
 			provider: schemas.ModelProvider(cfg.Provider), apiKey: cfg.APIKey, baseURL: cfg.BaseURL,
 			requestTimeoutSeconds: cfg.RequestTimeoutSeconds, streamIdleTimeoutSeconds: cfg.StreamIdleTimeoutSeconds,
+			allowPrivateNetwork: cfg.AllowPrivateNetwork,
 		},
 		Logger: newSlogLogger(logger),
 	})

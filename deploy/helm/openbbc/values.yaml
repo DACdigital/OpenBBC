@@ -61,6 +61,9 @@ openbbcd:
   # values may be credentials. Timeouts (non-secret) can go in extraEnv:
   #     OPENBBC_LLM_REQUEST_TIMEOUT_SECONDS: "600"
   #     OPENBBC_LLM_STREAM_IDLE_TIMEOUT_SECONDS: "300"
+  # A gateway on an RFC 1918 address (e.g. pinned via hostAliases) also needs
+  # (docs/PRODUCTION.md §7.4):
+  #     OPENBBC_LLM_ALLOW_PRIVATE_NETWORK: "true"
 
   # Extra env vars (key/value) merged into the container. For secrets prefer
   # openbbcd.envFromSecret below.

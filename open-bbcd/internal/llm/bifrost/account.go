@@ -18,6 +18,12 @@ type account struct {
 	// 0 keeps Bifrost's defaults (300 s request, 120 s stream idle).
 	requestTimeoutSeconds    int
 	streamIdleTimeoutSeconds int
+
+	// Bifrost's dialer refuses an endpoint that resolves to an RFC 1918
+	// address (10/8, 172.16/12, 192.168/16) unless this is set; loopback is
+	// always allowed and link-local always refused. The refusal surfaces as
+	// "failed to execute HTTP request to provider API" with status 502.
+	allowPrivateNetwork bool
 }
 
 func (a *account) GetConfiguredProviders() ([]schemas.ModelProvider, error) {
@@ -48,6 +54,7 @@ func (a *account) GetConfigForProvider(p schemas.ModelProvider) (*schemas.Provid
 	}
 	nc := schemas.DefaultNetworkConfig
 	nc.BaseURL = a.baseURL
+	nc.AllowPrivateNetwork = a.allowPrivateNetwork
 	if a.requestTimeoutSeconds > 0 {
 		nc.DefaultRequestTimeoutInSeconds = a.requestTimeoutSeconds
 	}

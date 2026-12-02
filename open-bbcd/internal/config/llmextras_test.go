@@ -15,7 +15,8 @@ func loadEnv(t *testing.T, vars map[string]string) (*Config, error) {
 	t.Chdir(t.TempDir())
 	t.Setenv("DATABASE_URL", "postgres://localhost/test")
 	for _, k := range []string{"OPENBBC_LLM_ADAPTER", "OPENBBC_DEFAULT_MODEL", "OPENAI_API_KEY", "OPENAI_BASE_URL",
-		"OPENBBC_LLM_REQUEST_EXTRAS", "OPENBBC_LLM_REQUEST_TIMEOUT_SECONDS", "OPENBBC_LLM_STREAM_IDLE_TIMEOUT_SECONDS"} {
+		"OPENBBC_LLM_REQUEST_EXTRAS", "OPENBBC_LLM_REQUEST_TIMEOUT_SECONDS", "OPENBBC_LLM_STREAM_IDLE_TIMEOUT_SECONDS",
+		"OPENBBC_LLM_ALLOW_PRIVATE_NETWORK"} {
 		t.Setenv(k, "")
 		os.Unsetenv(k)
 	}
@@ -60,7 +61,8 @@ func TestLoad_ExtrasUnsetMeansNone(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.LLMRequestExtras != nil || cfg.LLM.Extras != nil || cfg.LLM.RequestTimeoutSeconds != 0 || cfg.LLM.StreamIdleTimeoutSeconds != 0 {
+	if cfg.LLMRequestExtras != nil || cfg.LLM.Extras != nil || cfg.LLM.RequestTimeoutSeconds != 0 || cfg.LLM.StreamIdleTimeoutSeconds != 0 ||
+		cfg.LLM.AllowPrivateNetwork {
 		t.Fatalf("cfg.LLM = %+v, rules = %+v", cfg.LLM, cfg.LLMRequestExtras)
 	}
 }
@@ -157,6 +159,31 @@ func TestLoad_InvalidTimeoutsFailBoot(t *testing.T) {
 		t.Run(b.name+"="+b.value, func(t *testing.T) {
 			_, err := loadEnv(t, map[string]string{b.name: b.value})
 			if err == nil || !strings.HasPrefix(err.Error(), b.name+": ") {
+				t.Fatalf("err = %v", err)
+			}
+		})
+	}
+}
+
+func TestLoad_AllowPrivateNetwork(t *testing.T) {
+	for value, want := range map[string]bool{"true": true, "false": false} {
+		t.Run(value, func(t *testing.T) {
+			cfg, err := loadEnv(t, map[string]string{"OPENBBC_LLM_ALLOW_PRIVATE_NETWORK": value})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if cfg.LLM.AllowPrivateNetwork != want {
+				t.Fatalf("AllowPrivateNetwork = %v, want %v", cfg.LLM.AllowPrivateNetwork, want)
+			}
+		})
+	}
+}
+
+func TestLoad_InvalidAllowPrivateNetworkFailsBoot(t *testing.T) {
+	for _, value := range []string{"yes", "1", "TRUE", " true"} {
+		t.Run(value, func(t *testing.T) {
+			_, err := loadEnv(t, map[string]string{"OPENBBC_LLM_ALLOW_PRIVATE_NETWORK": value})
+			if err == nil || !strings.HasPrefix(err.Error(), "OPENBBC_LLM_ALLOW_PRIVATE_NETWORK: ") {
 				t.Fatalf("err = %v", err)
 			}
 		})

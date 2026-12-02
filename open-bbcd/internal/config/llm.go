@@ -27,6 +27,8 @@ const (
 // Extras is the OPENBBC_LLM_REQUEST_EXTRAS rule that matched the effective
 // model (RuntimeModel) at boot, or nil. RequestTimeoutSeconds and
 // StreamIdleTimeoutSeconds are 0 when unset (adapter defaults apply).
+// AllowPrivateNetwork (OPENBBC_LLM_ALLOW_PRIVATE_NETWORK, bifrost only) lets
+// the provider endpoint resolve to an RFC 1918 address; false when unset.
 type LLMConfig struct {
 	Adapter  string
 	Provider string
@@ -37,6 +39,7 @@ type LLMConfig struct {
 	Extras                   *llmextras.Rule
 	RequestTimeoutSeconds    int
 	StreamIdleTimeoutSeconds int
+	AllowPrivateNetwork      bool
 }
 
 // maxStreamIdleTimeoutSeconds is this spec's ruling for the upper bound of
@@ -47,8 +50,8 @@ const maxStreamIdleTimeoutSeconds = 3600
 // time.Duration arithmetic on it cannot overflow.
 const maxRequestTimeoutSeconds = 86400
 
-// applyLLMRequestExtras parses OPENBBC_LLM_REQUEST_EXTRAS and the two LLM
-// timeout variables from environ, and resolves the active rule against the
+// applyLLMRequestExtras parses OPENBBC_LLM_REQUEST_EXTRAS, the two LLM
+// timeout variables and OPENBBC_LLM_ALLOW_PRIVATE_NETWORK from environ, and resolves the active rule against the
 // effective model (cfg.RuntimeModel(): the configured value with the
 // service default applied). Rules are resolved once, here; never per request.
 func applyLLMRequestExtras(environ []string, cfg *Config) error {
@@ -71,7 +74,24 @@ func applyLLMRequestExtras(environ []string, cfg *Config) error {
 	if cfg.LLM.StreamIdleTimeoutSeconds, err = boundedIntEnv(kv, "OPENBBC_LLM_STREAM_IDLE_TIMEOUT_SECONDS", maxStreamIdleTimeoutSeconds); err != nil {
 		return err
 	}
+	if cfg.LLM.AllowPrivateNetwork, err = boolEnv(kv, "OPENBBC_LLM_ALLOW_PRIVATE_NETWORK"); err != nil {
+		return err
+	}
 	return nil
+}
+
+// boolEnv reads name as "true" or "false". Unset or empty returns false.
+func boolEnv(kv map[string]string, name string) (bool, error) {
+	switch v := kv[name]; v {
+	case "":
+		return false, nil
+	case "true":
+		return true, nil
+	case "false":
+		return false, nil
+	default:
+		return false, fmt.Errorf("%s: expected true or false, got %q", name, v)
+	}
 }
 
 // boundedIntEnv reads name as an integer >= 1 (and <= max when max > 0).

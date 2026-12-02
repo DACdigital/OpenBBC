@@ -81,3 +81,18 @@ func TestAccount_Timeouts(t *testing.T) {
 		t.Fatalf("set = %+v", pc.NetworkConfig)
 	}
 }
+
+// Private-network access is off unless set: Bifrost's dialer then refuses an
+// endpoint that resolves to an RFC 1918 address.
+func TestAccount_AllowPrivateNetwork(t *testing.T) {
+	a := &account{provider: schemas.OpenAI}
+	pc, _ := a.GetConfigForProvider(schemas.OpenAI)
+	if pc.NetworkConfig.AllowPrivateNetwork {
+		t.Fatal("AllowPrivateNetwork is on by default")
+	}
+	a = &account{provider: schemas.OpenAI, allowPrivateNetwork: true}
+	pc, _ = a.GetConfigForProvider(schemas.OpenAI)
+	if !pc.NetworkConfig.AllowPrivateNetwork {
+		t.Fatal("AllowPrivateNetwork not passed to NetworkConfig")
+	}
+}
